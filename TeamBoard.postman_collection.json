@@ -33,7 +33,7 @@
             "type": "text/javascript",
             "exec": [
               "pm.test('Returns 201', function () { pm.response.to.have.status(201); });",
-              "const data = pm.response.json();",
+              "var data = pm.response.json();",
               "pm.collectionVariables.set('clientAccess', data.access);",
               "pm.collectionVariables.set('apiKey', data.api_key);",
               "pm.test('Returns API key and access token', function () { pm.expect(data.api_key).to.be.a('string').and.not.empty; pm.expect(data.access).to.be.a('string').and.not.empty; });"
@@ -80,7 +80,7 @@
           "type": "text/javascript",
           "exec": [
             "pm.test('Returns 200', function () { pm.response.to.have.status(200); });",
-            "const data = pm.response.json();",
+            "var data = pm.response.json();",
             "pm.collectionVariables.set('clientAccess', data.access);",
             "pm.test('Returns company credentials', function () { pm.expect(data.company_name).to.eql('Acme Corp'); pm.expect(data.api_key).to.be.a('string').and.not.empty; });"
           ]
