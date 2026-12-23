@@ -1,0 +1,65 @@
+# TeamBoard B2B Knowledge Base API
+
+## Setup
+
+1. Create a virtual environment and install dependencies:
+
+   ```bash
+   python3 -m venv .venv
+   source .venv/bin/activate
+   pip install -r requirements.txt
+   ```
+
+2. Copy `.env.example` to `.env` and update the values.
+
+3. Start PostgreSQL:
+
+   ```bash
+   docker compose up -d postgres
+   ```
+
+4. Set `DB_ENGINE=django.db.backends.postgresql` in `.env`, then apply migrations:
+
+   ```bash
+   python manage.py makemigrations
+   python manage.py migrate
+   ```
+
+5. Seed the knowledge base:
+
+   ```bash
+   python manage.py seed_kb
+   ```
+
+6. Start the server:
+
+   ```bash
+   python manage.py runserver
+   ```
+
+The API is available at `http://127.0.0.1:8000/api/`.
+
+## Administrator account
+
+Create a Django admin account and set its password when prompted:
+
+```bash
+python manage.py createsuperuser
+```
+
+To grant that account access to the TeamBoard usage-summary endpoint, set its
+company role to `admin` (replace `YOUR_ADMIN_USERNAME`):
+
+```bash
+python manage.py shell -c "from django.contrib.auth import get_user_model; u=get_user_model().objects.get(username='YOUR_ADMIN_USERNAME'); u.company.role='admin'; u.company.save(update_fields=['role'])"
+```
+
+Keep the administrator password in a password manager; do not add credentials
+to this README or commit them to source control.
+
+## API documentation
+
+With the server running, open Swagger UI at
+`http://127.0.0.1:8000/api/docs/`. The OpenAPI schema is available at
+`http://127.0.0.1:8000/api/schema/`. Use the Swagger **Authorize** control to
+enter a JWT as `Bearer <access-token>` for protected endpoints.
