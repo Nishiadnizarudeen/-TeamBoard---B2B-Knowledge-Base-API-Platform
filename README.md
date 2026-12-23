@@ -10,7 +10,8 @@
    pip install -r requirements.txt
    ```
 
-2. Copy `.env.example` to `.env` and update the values.
+2. Copy `.env.example` to `.env` and set a strong `DJANGO_SECRET_KEY` and
+   `POSTGRES_PASSWORD`. Keep `.env` private; it is excluded from Git.
 
 3. Start PostgreSQL:
 
@@ -18,7 +19,12 @@
    docker compose up -d postgres
    ```
 
-4. Set `DB_ENGINE=django.db.backends.postgresql` in `.env`, then apply migrations:
+   To connect with pgAdmin, register a server using host `127.0.0.1`, port
+   `POSTGRES_PORT` from `.env`, database `POSTGRES_DB`, and the `POSTGRES_USER`
+   and `POSTGRES_PASSWORD` values from `.env`.
+
+4. Ensure `DB_ENGINE=django.db.backends.postgresql` and the database settings
+   in `.env` are correct, then apply migrations:
 
    ```bash
    python manage.py makemigrations
@@ -38,6 +44,26 @@
    ```
 
 The API is available at `http://127.0.0.1:8000/api/`.
+
+## Postman scenarios
+
+Import `TeamBoard.postman_collection.json` into Postman and set `baseUrl` if
+your server uses another address. Run the requests in order. The registration
+request creates a unique client and saves its access token and API key for the
+later client scenarios. Before running the admin scenarios, set an admin
+company's role to `admin` using the command below, then fill in the
+`adminUsername` and `adminPassword` collection variables. The admin login
+setup request saves the admin access token.
+
+The final Postman request creates a zero-result query. To verify its
+`QueryLog` row in pgAdmin, run:
+
+```sql
+SELECT company_id, search_term, results_count, queried_at
+FROM api_querylog
+WHERE search_term = 'teamboard-postman-no-match'
+ORDER BY queried_at DESC;
+```
 
 ## Administrator account
 
